@@ -169,9 +169,15 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const el=document.querySelector('#vista'),txt=document.querySelector('#carregando');
 const cena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100),ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
-el.appendChild(ren.domElement);cam.position.set(-6.5,2.8,-7.5);
-const ctl=new OrbitControls(cam,ren.domElement);Object.assign(ctl,{enablePan:false,enableDamping:true,minDistance:5,maxDistance:15,maxPolarAngle:1.55,autoRotate:true,autoRotateSpeed:.8});
-ctl.addEventListener('start',()=>ctl.autoRotate=false);
+el.appendChild(ren.domElement);cam.position.set(-6.3,4.1,-7.3);
+const ctl=new OrbitControls(cam,ren.domElement);Object.assign(ctl,{enablePan:false,enableDamping:true,minDistance:5,maxDistance:15,maxPolarAngle:1.55});
+let tocando=false,soltou=-1e9,parado=-1e9,vista='frente';
+ctl.addEventListener('start',()=>tocando=true);ctl.addEventListener('end',()=>{tocando=false;soltou=performance.now()});
+const VISTAS={frente:-2.43,traseira:-.71},esf=new THREE.Spherical();
+function camera(t,dt){if(velocidade>=3){vista='traseira';parado=null}else{if(parado===null)parado=t;if(t-parado>=10000)vista='frente'}
+if(tocando||t-soltou<10000)return;esf.setFromVector3(cam.position);
+const k=1-Math.exp(-dt*1.8),d=VISTAS[vista]-esf.theta;
+esf.theta+=Math.atan2(Math.sin(d),Math.cos(d))*k;esf.phi+=(1.17-esf.phi)*k;esf.radius+=(10.5-esf.radius)*k;cam.position.setFromSpherical(esf)}
 cena.add(new THREE.HemisphereLight(0xffffff,0x303040,2));
 for(const[x,y,z]of[[5,8,-4],[-6,4,6]]){const l=new THREE.DirectionalLight(0xffffff,1.6);l.position.set(x,y,z);cena.add(l)}
 const medir=()=>{const w=el.clientWidth,h=el.clientHeight;ren.setPixelRatio(Math.min(devicePixelRatio*Math.min(innerWidth/960,innerHeight/560),1.5));ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};
@@ -196,8 +202,9 @@ const geo=new THREE.ConeGeometry(.55,1,24,1,true);geo.translate(0,-.5,0);geo.rot
 const f=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
 f.position.set(x,-.25,z);f.visible=false;cena.add(f);fachos.push(f)}
 for(const x of[-.72,.72])luz('lanterna',x,-.06,false,0xff2010,.55);
-for(const[k,s]of[['e',-1],['d',1]]){luz(k,s*.83,-.27,true,0xffa000,.45);luz(k,s*.76,.02,false,0xffa000,.45);luz(k,s*1.03,.1,true,0xffa000,.3);m.getObjectByName('porta_'+k).attach(luzes[k].at(-1))}
+for(const[k,s]of[['e',-1],['d',1]]){luz(k,s*.83,-.27,true,0xffa000,.45);luz(k,s*.76,.02,false,0xffa000,.45);luz(k,s*1.03,.1,true,0xffa000,.3)}
 raio.set(new THREE.Vector3(.08,.38,-10),new THREE.Vector3(0,0,1));const v=raio.intersectObject(m,true)[0];led.position.set(.08,.38,(v?v.point.z:-.7)-.06);led.visible=true;
+for(const k of['e','d'])m.getObjectByName('porta_'+k).attach(luzes[k].at(-1));
 txt.remove()},p=>{if(p.total)txt.textContent=`Carregando o carro… ${Math.round(p.loaded/p.total*100)}%`},()=>txt.textContent='Não foi possível carregar o carro.glb');
 // pista
 const tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new THREE.CanvasTexture(c)};
@@ -226,5 +233,5 @@ const b=document.querySelectorAll('#farois button'),alto=b[1].classList.contains
 const pe=fase&&(lado=='e'||lado=='a'),pd=fase&&(lado=='d'||lado=='a');
 for(const[k,v]of[['farol',aceso],['lanterna',aceso],['e',pe],['d',pd]])luzes[k].forEach(s=>s.visible=!!v);
 fachos.forEach(f=>{f.visible=aceso;f.scale.set(alto?1.4:1,alto?1.4:1,alto?3.6:1.8);f.material.color.set(alto?0xd8e6ff:0xfff0c0)});
-ctl.update();ren.render(cena,cam)});
+camera(t,dt);ctl.update();ren.render(cena,cam)});
 </script></body></html>
