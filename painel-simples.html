@@ -1,0 +1,90 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000"><title>Painel simples</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,sans-serif}
+#q{position:absolute;left:0;top:0;width:960px;height:560px;transform-origin:0 0;background:#050505;border-radius:34px;box-shadow:inset 0 0 0 3px #8a8f99,inset 0 0 0 6px #202226}
+#q>*{position:absolute}svg{overflow:visible}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:30px;height:30px;color:#363636;transition:color .3s}.i.on{color:#fff}
+.bar{top:130px;width:30px;height:290px;border:0;border-radius:15px;background:repeating-linear-gradient(90deg,#5a2800 0 4px,#2a1200 4px 6px);box-shadow:0 0 6px #ff6a0022}
+.bar.on{background:repeating-linear-gradient(90deg,#ff7a14 0 4px,#b84800 4px 6px);box-shadow:0 0 26px #ff6a00aa;animation:p .8s steps(1) infinite}.bar.ex{background:repeating-linear-gradient(90deg,#ff3b3b 0 4px,#8a1010 4px 6px);box-shadow:0 0 26px #ff2020aa}
+@keyframes p{50%{opacity:.25}}
+small{color:#9aa0ab;font-size:13px}#lbl{color:#2cd67a;font-weight:600;font-size:18px;letter-spacing:1px}
+#rumo{left:690px;top:128px;width:150px;text-align:center;font-size:170px;font-weight:800;line-height:1;background:linear-gradient(#fff36b,#c9a800);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #d8b80055)}
+#luz{left:640px;top:300px;width:250px;height:34px;background:radial-gradient(ellipse,#d8b80088,#0000 70%)}
+#card{left:640px;top:362px;width:240px;height:76px;border-radius:14px;background:#1c222b;display:flex;align-items:center;gap:14px;padding:0 16px}
+#card i{flex:none;width:38px;height:38px;border-radius:50%;background:#e8c700;color:#000;display:grid;place-items:center;font:700 20px system-ui}#card.ex i{background:#ff4d55;color:#fff}#card b{font-size:15px;line-height:1.25;font-weight:500}
+#painel{left:30px;bottom:22px;color:#555;font-size:12px;text-decoration:none}
+</style></head><body>
+<div id="q">
+<button class="bar" id="b-e" style="left:40px" aria-label="Seta esquerda"></button><button class="bar" id="b-d" style="right:40px" aria-label="Seta direita"></button>
+<svg id="hora" style="left:112px;top:62px" width="150" height="40"></svg><small id="data" style="left:268px;top:68px"></small>
+<svg class="i" id="i-bt" viewBox="0 0 24 24" style="left:112px;top:146px"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>
+<div id="lbl" style="left:112px;top:290px">GPS</div>
+<svg id="vel" style="left:200px;top:118px" width="360" height="215"></svg><small style="left:520px;top:344px;font-size:16px">km/h</small>
+<svg id="trip" style="left:205px;top:372px" width="120" height="34"></svg><small style="left:340px;top:392px;font-size:16px">km</small><small id="viag" style="left:380px;top:392px;font-size:15px;color:#cfd3da">VIAGEM</small><small id="max" style="left:205px;top:418px"></small>
+<div style="left:186px;top:458px;width:300px;height:18px;display:flex;gap:4px" id="seg"></div><svg id="pct" style="left:500px;top:455px" width="110" height="22"></svg>
+<div id="topo" style="left:640px;top:64px;display:flex;gap:18px;align-items:center;font-size:16px;color:#fff">
+<span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:none;stroke:#ffb020;stroke-width:2;stroke-linecap:round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><b id="temp" style="font-weight:500">--°C</b></span>
+<svg class="i" id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.500 12.500a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.500h.1"/></svg>
+<svg class="i" id="i-gps" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>
+<svg class="i" id="i-sinal" viewBox="0 0 24 24" style="stroke-width:3"><path id="s1" d="M5 20v-3"/><path id="s2" d="M10 20v-7"/><path id="s3" d="M15 20V9"/><path id="s4" d="M20 20V5"/></svg>
+<span id="carga" style="font-size:14px;color:#9aa0ab"></span></div>
+<div id="rumo">–</div><div id="luz"></div>
+<div id="card"><i>G</i><b id="msg">Procurando GPS…</b></div>
+<a id="painel" href="index.html">‹ painel principal</a>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+function ajustar(){const s=Math.min(innerWidth/960,innerHeight/560),q=$('#q').style;q.transform=`translate(${(innerWidth-960*s)/2}px,${(innerHeight-560*s)/2}px) scale(${s})`}onresize=ajustar;ajustar();
+// display de 7 segmentos
+const SEG={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
+function seg(id,txt,w,h,cor,apagado='#161616',pad=0){const t=h*.13,g=1.5,y2=h/2;let x=0,o='';
+for(const c of txt){if(c==':'){o+=`<circle cx="${x+t/2}" cy="${h*.32}" r="${t*.5}" fill="${cor}"/><circle cx="${x+t/2}" cy="${h*.68}" r="${t*.5}" fill="${cor}"/>`;x+=t*2.4;continue}
+if(c=='.'){o+=`<circle cx="${x+t/2}" cy="${h-t/2}" r="${t*.6}" fill="${cor}"/>`;x+=t*2;continue}
+const on=SEG[c]||'',R=(k,X,Y,W,H)=>`<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${t/2}" fill="${on.includes(k)?cor:apagado}"/>`;
+o+=R('a',t*.4,0,w-t*.8,t)+R('g',t*.4,y2-t/2,w-t*.8,t)+R('d',t*.4,h-t,w-t*.8,t)+R('f',0,t*.5+g,t,y2-t-g*2)+R('b',w-t,t*.5+g,t,y2-t-g*2)+R('e',0,y2+g,t,y2-t*.5-g*2)+R('c',w-t,y2+g,t,y2-t*.5-g*2);x+=w+h*.16}
+$(id).innerHTML=`<g transform="skewX(-5)">${o}</g>`}
+// relógio, data, bateria
+function relogio(){const d=new Date;seg('#hora',d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),20,36,'#fff','#0000');
+$('#data').textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}setInterval(relogio,1000);relogio();
+$('#seg').innerHTML='<i></i>'.repeat(10).replace(/<i><\/i>/g,'<i style="flex:1;border-radius:3px;background:#2a2a2a"></i>');
+navigator.getBattery?.().then(b=>{const u=()=>{const p=Math.round(b.level*100);seg('#pct',String(p),10,20,'#fff','#161616');
+[...$('#seg').children].forEach((e,i)=>e.style.background=i<Math.ceil(p/10)?(p<=20?'#ff4d55':'#fff'):'#2a2a2a');$('#carga').textContent=b.charging?'⚡ carregando':''};u();b.onlevelchange=u;b.onchargingchange=u});
+// conexões
+const lig=(id,on)=>$(id).classList.toggle('on',!!on);
+function rede(){const c=navigator.connection,on=navigator.onLine;lig('#i-wifi',on&&(!c||!c.type||c.type=='wifi'));
+const n=!on?0:{'slow-2g':1,'2g':1,'3g':2,'4g':4}[c?.effectiveType]??(c?.type=='wifi'?0:3);
+for(let i=1;i<=4;i++)$('#s'+i).style.opacity=i<=n?1:.25;lig('#i-sinal',n)}
+addEventListener('online',rede);addEventListener('offline',rede);navigator.connection?.addEventListener('change',rede);rede();
+navigator.bluetooth?.getAvailability?.().then(a=>{lig('#i-bt',a)}).catch(()=>{});navigator.bluetooth?.addEventListener?.('availabilitychanged',e=>lig('#i-bt',e.value));
+// GPS, velocidade e viagem
+const hav=(a,b)=>{const R=Math.PI/180,x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])*R/2),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
+let km=+localStorage.getItem('viagem')||0,vmax=+localStorage.getItem('vmax')||0,vel=0,ant=null,ult=0,demo=0,clima=0,lim=null,acc=0;
+const RU=['N','NE','L','SE','S','SO','O','NO'];
+function mostra(){const v=demo||vel;seg('#vel',String(v).padStart(3,' '),95,200,lim&&v>lim?'#ff4d55':'#fff');seg('#trip',km.toFixed(1),22,34,'#fff');$('#max').textContent='máx. '+vmax+' km/h · segure a viagem para zerar'}
+function aviso(){let l=null;try{const s=JSON.parse(localStorage.getItem('limite'));if(s&&s.on)l=s.v}catch(e){}lim=l;const ex=l&&(demo||vel)>l;
+$('#card').classList.toggle('ex',!!ex);$('#card i').textContent=ex?'!':'G';
+$('#msg').textContent=ex?`Limite de ${l} km/h excedido`:demo?'Modo demonstração':(Date.now()-ult<6000?`GPS ativo · precisão ${acc} m`:(ult?'Sinal de GPS perdido':'Procurando GPS…'));
+for(const id of['#b-e','#b-d'])$(id).classList.toggle('ex',!!ex)}
+navigator.geolocation?.watchPosition(p=>{const c=p.coords,pos=[c.latitude,c.longitude];let v=c.speed;
+if(v==null&&ant){const s=(p.timestamp-ant.t)/1000,d=hav(ant.p,pos);v=s>0&&d>c.accuracy/2?d/s:0}
+if(ant&&c.accuracy<30&&(v||0)>1&&!demo){const d=hav(ant.p,pos);if(d<500)km+=d/1000}
+ant={p:pos,t:p.timestamp};ult=Date.now();acc=Math.round(c.accuracy);vel=Math.round((v||0)*3.6);if(vel<2)vel=0;if(vel>vmax&&vel<300)vmax=vel;
+if(v>1.5&&c.heading!=null&&!isNaN(c.heading))$('#rumo').textContent=RU[Math.round(c.heading/45)%8];
+lig('#i-gps',true);$('#lbl').style.opacity=1;mostra();aviso();
+if(Date.now()-clima>9e5){clima=Date.now();fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos[0].toFixed(2)}&longitude=${pos[1].toFixed(2)}&current=temperature_2m`).then(r=>r.json()).then(j=>$('#temp').textContent=Math.round(j.current.temperature_2m)+'°C').catch(()=>clima=0)}
+},e=>{$('#msg').textContent=e.code==1?'Permita a localização':'Sem sinal de GPS'},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+setInterval(()=>{if(ult&&Date.now()-ult>5000){vel=0;lig('#i-gps',false);$('#lbl').style.opacity=.3}aviso();mostra();localStorage.setItem('viagem',km);localStorage.setItem('vmax',vmax)},1000);
+lig('#i-gps',false);$('#lbl').style.opacity=.3;mostra();
+// zerar viagem (segurar) e demonstração (tocar na velocidade)
+let seg1;$('#trip').onpointerdown=()=>seg1=setTimeout(()=>{km=0;vmax=0;mostra()},1200);$('#trip').onpointerup=$('#trip').onpointerleave=()=>clearTimeout(seg1);
+$('#vel').onclick=()=>{demo=demo==0?60:demo==60?130:0;mostra();aviso()};
+// setas
+let au,tq;function tique(a){au=au||new AudioContext;const o=au.createOscillator(),g=au.createGain();o.type='square';o.frequency.value=a?1500:1000;g.gain.setValueAtTime(.06,au.currentTime);g.gain.exponentialRampToValueAtTime(.001,au.currentTime+.04);o.connect(g).connect(au.destination);o.start();o.stop(au.currentTime+.05)}
+for(const id of['#b-e','#b-d'])$(id).onclick=()=>{$(id).classList.toggle('on');clearInterval(tq);if(document.querySelector('.bar.on')){let f=0;tique(f);tq=setInterval(()=>tique(f^=1),400)}};
+// tela cheia
+let cheia=false;document.addEventListener('pointerdown',async()=>{if(cheia)return;cheia=true;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}try{await navigator.wakeLock?.request('screen')}catch(e){}},{once:true});
+navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'});
+</script></body></html>
